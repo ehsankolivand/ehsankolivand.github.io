@@ -9,6 +9,7 @@ posts). Exit non-zero on any failure.
 """
 from __future__ import annotations
 import argparse
+import datetime as dt
 import html
 import json
 import re
@@ -405,6 +406,19 @@ def main(argv=None) -> int:
 
         ok(strip_region(out_idx) == strip_region(repo_idx),
            "portfolio index.html changed OUTSIDE the managed notes section")
+        # Google expects ProfilePage dates to be DateTime values. Calendar
+        # dates remain appropriate for the sitemap and article dates.
+        profile = next((node for node in _all_jsonld(out_idx) or []
+                        if node.get("@type") == "ProfilePage"), {})
+        for field in ("dateCreated", "dateModified"):
+            if field not in profile:
+                continue
+            try:
+                stamp = dt.datetime.fromisoformat(profile[field])
+            except (TypeError, ValueError):
+                stamp = None
+            ok(stamp is not None and stamp.tzinfo is not None,
+               f"portfolio: ProfilePage {field} needs a timestamp with a time zone")
         m = re.search(re.escape(START) + r"(.*?)" + re.escape(END), out_idx, re.S)
         if m and posts:
             region = m.group(1)
