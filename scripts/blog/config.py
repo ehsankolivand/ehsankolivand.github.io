@@ -118,6 +118,7 @@ ROOT_REQUIRED = [
 # baseline — never ships. index.html references these paths, and verify_build.py asserts
 # every /assets/ URL in the committed portfolio resolves in the output (Principle VIII).
 ROOT_ASSET_DIRS = [
+    "rivet",             # standalone RIVET 07 game, loaded only on its own page
     "assets/portrait",   # portrait.source + the pixel-aligned render revealed under the lens
 ]
 
