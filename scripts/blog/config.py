@@ -77,7 +77,13 @@ WORDS_PER_MINUTE = 220                     # read-time basis
 # Homepage's own last-modified date (the portfolio/SEO pass), used for the `/` sitemap
 # entry so it is independent of blog content and never regresses below the portfolio's
 # own date. Advanced automatically if a newer post appears in the homepage field-notes.
-PORTFOLIO_LASTMOD = datetime.date(2026, 6, 27)
+PORTFOLIO_LASTMOD = datetime.date(2026, 12, 13)
+
+# The game is a separate static application. Only its entry URL is a
+# document. Saved aircraft and race challenges are local hash routes.
+GAME_PATH = "/rivet/"
+GAME_IMAGE = GAME_PATH + "postcard.jpg"
+GAME_LASTMOD = datetime.date(2026, 12, 13)
 
 # Root companion files copied verbatim into the deployable site (Principle VII).
 # index.html (the portfolio) is copied byte-for-byte and never modified.

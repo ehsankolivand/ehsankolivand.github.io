@@ -293,7 +293,26 @@ def main(argv=None) -> int:
     ok(sm.exists(), "missing sitemap.xml")
     if sm.exists():
         hs = sm.read_text(encoding="utf-8")
-        ok(config.abs_url(args.base_url, "/") in hs, "sitemap: homepage missing")
+        # Match complete, namespaced URLs. A substring check for the homepage
+        # would pass even if the only entry were a nested article or an image.
+        try:
+            ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9",
+                  "i": "http://www.google.com/schemas/sitemap-image/1.1"}
+            entries = ET.fromstring(hs).findall("s:url", ns)
+            addresses = [el.findtext("s:loc", "", ns) for el in entries]
+            expected_urls = [config.abs_url(args.base_url, path)
+                             for path in ("/", config.BLOG_PATH, config.GAME_PATH, *(p.url for p in posts))]
+            ok(sorted(addresses) == sorted(expected_urls),
+               "sitemap: expected each canonical page exactly once")
+            game_url = config.abs_url(args.base_url, config.GAME_PATH)
+            for entry, loc in zip(entries, addresses):
+                if loc == game_url:
+                    ok(entry.findtext("s:lastmod", "", ns) == config.GAME_LASTMOD.isoformat(),
+                       "sitemap: wrong game release date")
+                    ok(entry.findtext("i:image/i:loc", "", ns) == config.abs_url(args.base_url, config.GAME_IMAGE),
+                       "sitemap: missing game screenshot")
+        except ET.ParseError as exc:
+            ok(False, f"sitemap: invalid XML ({exc})")
         for p in posts:
             ok(config.abs_url(args.base_url, p.url) in hs, f"sitemap: {p.slug} missing")
         # ---- feature 002: lastmod correctness ----
@@ -309,6 +328,23 @@ def main(argv=None) -> int:
             expected = max(config.PORTFOLIO_LASTMOD, newest).isoformat()
             ok(bool(mh) and mh.group(1) == expected,
                f"sitemap: home lastmod != max(portfolio, newest) ({expected})")
+
+    game_path = out / config.GAME_PATH.lstrip("/") / "index.html"
+    ok(game_path.is_file(), "RIVET: missing game page")
+    ok((out / config.GAME_IMAGE.lstrip("/")).is_file(), "RIVET: missing social preview")
+    if game_path.is_file():
+        game_html = game_path.read_text(encoding="utf-8")
+        canonical = config.abs_url(config.DEFAULT_BASE_URL, config.GAME_PATH)
+        ok(game_html.count(f'rel="canonical" href="{canonical}"') == 1, "RIVET: wrong canonical")
+        ok(f'property="og:url" content="{canonical}"' in game_html, "RIVET: inconsistent social URL")
+        ok(len(re.findall(r"<h1\b", game_html)) == 1, "RIVET: expected a single heading")
+        graph = _all_jsonld(game_html) or []
+        game = next((node for node in graph if node.get("@type") == "VideoGame"), {})
+        ok(game.get("url") == canonical, "RIVET: inconsistent VideoGame identity")
+        ok(game.get("author", {}).get("@id") == config.PERSON_ID, "RIVET: missing author link")
+        ok(game.get("dateModified") == config.GAME_LASTMOD.isoformat(), "RIVET: stale sitemap date")
+        ok(f'href="{config.GAME_PATH}"' in (out / "index.html").read_text(encoding="utf-8"),
+           "RIVET: portfolio must link to the game")
 
     # ---- feature 002: Atom feed ----
     feed_path = out / "blog" / "feed.xml"
