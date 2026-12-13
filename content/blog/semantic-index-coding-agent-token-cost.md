@@ -1,7 +1,9 @@
 ---
 title: "I Spent Twelve Days Trying to Cut My Coding Agent's Token Use by 30%. The Answer Was Arithmetic, Not Code."
-description: "A semantic index plus a compiler-grade call graph did not cut my coding agent's token bill. It came out 4.4% more expensive. Here is the arithmetic that made the 30% target impossible, and the one job the tool is genuinely good at."
+searchTitle: "AI Coding Agent Token Costs and Calculator"
+description: "My Kotlin index used 4.4% more tokens than grep in the final run. Try the token calculator to see how much smaller tool responses can save in your own workflow."
 date: 2026-08-03
+updated: 2026-12-13
 category: Tooling
 tags:
   - coding agents
@@ -95,6 +97,18 @@ To clear the 0.30 floor, the tool arm had to shed 51,870 tokens. **Its entire pa
 Worse: **the metric is essentially a call-count ratio.** The billed-call ratio computes to `+0.0192` against a measured `reductionTokens` of `+0.0224` — a gap of three thousandths. Everything the investigation priced — an 8,292-token prefix, 12,604 tokens of responses, 16,623 tokens of file reads, 7,266 tokens of greps — moves the published number by three thousandths. Only round trips count, and nothing the project ships can force the agent to batch them.
 
 The last nail: **the measurement apparatus cannot see the effect I was chasing.** The 95% confidence interval on the paired metric is `[−0.144, +0.143]` — twenty-eight points wide. The probability of demonstrating a 30% reduction is zero. The control arm itself moved 1.1% between two runs on identical questions. Resolving a 4.5% effect from zero would take roughly 200 queries, not 20.
+
+## AI coding agent token calculator
+
+The [published measurement breakdown](https://github.com/ehsankolivand/CodeBaseBrain/blob/76b43fd1e3f7237dca2f9abcb67518a16526fa03/TOKEN-DEEP-DIVE.md) gives the final run a different baseline from the early experiment above. It averaged 150,837.7 tokens for the 19 successful baseline sessions and 157,456.5 for the 20 successful tool sessions. Of the latter, 38,665 tokens came from tool responses and file reads, including the cost of reading them again on later calls.
+
+Try your own averages below. Keep the task, token accounting and model consistent between runs. This calculation holds the number of calls fixed and assumes you could remove the entire payload you enter. That gives an optimistic limit on savings. A real agent still needs useful results.
+
+<!--TOKEN-CALCULATOR-->
+
+For the published run, subtract 38,665 from 157,456.5. That leaves 118,791.5 tokens, about 21.2% below the baseline. A 30% reduction requires about 105,586 tokens, leaving a gap of roughly 13,205. Even a free response body would leave that gap.
+
+The calculator counts tokens. To estimate a bill, price input, cached input and output separately. The two samples also have different success counts. Compare successful tasks separately from failures before drawing a conclusion about quality.
 
 ## Why don't other tools' 90% numbers match mine?
 
@@ -221,3 +235,4 @@ If you have found a way to make agents work as well on an Android codebase as th
 ## More notes
 - [[clean-code-coding-agents-context-engineering]]
 - [[codex-plugin-claude-code-cross-model-review]]
+- [[agentic-ai-android-development]]

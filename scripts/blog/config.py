@@ -57,15 +57,22 @@ AUTHOR_KNOWS_ABOUT = [
     "Android TV",
     "Spec-driven development",
     "Agentic code generation",
+    "Kotlin Multiplatform",
+    "Digital banking",
+    "Crypto app development",
+    "Decentralized finance (DeFi)",
+    "Agentic AI",
+    "Context engineering",
 ]
 # Human-authored llms.txt base (identity/profile). The build reads it and appends a
 # generated "## Writing" post list -> _site/llms.txt (it is NOT copied verbatim).
 LLMS_SRC = REPO_ROOT / "llms.txt"
 SITE_BRAND = "Ehsan.kolivand"              # short brand/wordmark (post <title> suffix)
 SITE_NAME = f"{SITE_BRAND} — Field Notes"  # full site name (index <title>, og:site_name)
+BLOG_TITLE = "Android Development, Crypto Apps & Agentic AI | Ehsan Kolivand"
 BLOG_TAGLINE = (
-    "Long-form notes on Jetpack Compose, clean architecture, and building agentic "
-    "dev tooling that actually ships — from seven years in fintech, banking & crypto."
+    "Practical notes by Ehsan Kolivand on Android development, Kotlin, Jetpack Compose, "
+    "crypto apps and AI coding agents, with code samples and experiments."
 )
 DEFAULT_OG_IMAGE = "/og-image.png"        # site default social image
 THEME_COLOR = "#34E6A0"

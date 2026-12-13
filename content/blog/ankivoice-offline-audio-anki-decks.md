@@ -1,8 +1,9 @@
 ---
 title: "AnkiVoice: turn text Anki decks into native-audio decks, fully offline"
+searchTitle: "AnkiVoice for Offline Anki Audio with Kokoro"
 date: 2026-06-28
 category: Tooling
-description: "A Telegram bot that adds clear, native-accent English audio to your Anki cards — generated locally with Kokoro-82M on a 4 GB VPS, no cloud TTS, your text untouched."
+description: "Add English audio to Anki decks with a Telegram bot running Kokoro-82M locally on a 4 GB VPS. Original card text stays intact."
 slug: ankivoice-offline-audio-anki-decks
 tags:
   - anki
@@ -75,3 +76,7 @@ AnkiVoice is open source. If you study a language through Anki and you're tired 
 👉 **[github.com/ehsankolivand/AnkiVoice](https://github.com/ehsankolivand/AnkiVoice)**
 
 It pairs naturally with my other offline tool, [speakloop](https://github.com/ehsankolivand/speakloop), which is the speaking half of the same idea: AnkiVoice teaches your ear what a word should sound like, speakloop puts you on the clock to say it back. Both built on the same stubborn principle — your voice and your study material stay on your own machine.
+
+## More notes
+- [[speakloop-offline-interview-practice]]
+- [[telegram-topic-export-markdown-jsonl]]

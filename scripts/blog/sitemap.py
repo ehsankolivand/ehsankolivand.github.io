@@ -29,14 +29,17 @@ def build_sitemap(posts, base_url: str, portfolio_lastmod: dt.date | None = None
             rows.append(f"    <image:image><image:loc>{escape(image)}</image:loc></image:image>")
         rows.append("  </url>")
 
-    url(home, home_lastmod)
+    url(home, home_lastmod, config.abs_url(base_url, "/assets/portrait/portrait-source.webp"))
     url(config.abs_url(base_url, config.GAME_PATH), config.GAME_LASTMOD,
         config.abs_url(base_url, config.GAME_IMAGE))
     # /blog/ index is always rendered (even with zero posts, via _EMPTY_GRID), so it is always
     # listed; only its <lastmod> is conditional — `newest` is None when empty, which drops it.
     url(blog, newest)
     for p in posts:                       # already sorted newest-first
-        url(config.abs_url(base_url, p.url), p.updated)
+        cover = getattr(p, "cover", None)
+        image = (config.abs_url(base_url, config.media_url(cover.src))
+                 if cover and cover.kind == "image" else None)
+        url(config.abs_url(base_url, p.url), p.updated, image)
 
     body = "\n".join(rows)
     return (

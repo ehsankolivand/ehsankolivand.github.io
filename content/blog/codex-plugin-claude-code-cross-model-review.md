@@ -1,6 +1,7 @@
 ---
 title: "How I Cut My Claude Code Bill Without Losing Code Quality"
-description: "Keep Claude Code writing, review every change with OpenAI's Codex plugin (a different model), and drop to a cheaper writer without losing code quality."
+searchTitle: "AI Code Review with Claude Code and Codex"
+description: "A cross-model code review workflow that uses Claude Code to write changes and the Codex plugin to review them, with costs and practical trade-offs."
 date: 2026-07-14
 category: Tooling
 tags:
@@ -92,3 +93,4 @@ The larger point is the one that changed how I work: the writer's raw power matt
 
 - [[clean-code-coding-agents-context-engineering]]
 - [[speakloop-offline-interview-practice]]
+- [[agentic-ai-android-development]]

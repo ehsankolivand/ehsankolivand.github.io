@@ -1,6 +1,7 @@
 ---
 title: "Compose Multiplatform 1.12: the iOS fixes that matter most"
-description: "Compose Multiplatform 1.12's headline is mesh gradients. The changes that matter are two quiet iOS fixes: the HorizontalPager swipe-back conflict and ViewModel.onCleared."
+searchTitle: "Compose Multiplatform 1.12 Fixes on iOS"
+description: "How Compose Multiplatform 1.12 addresses the iOS back gesture conflict in HorizontalPager and fixes ViewModel cleanup."
 date: 2026-06-30
 category: Compose
 tags:
@@ -15,7 +16,6 @@ cover:
   src: assets/compose-multiplatform.png
   alt: compose multiplatform
 ---
-![compose multiplatform](assets/compose-multiplatform.png)
 
 Compose Multiplatform 1.12.0-beta01 landed this morning. If you read the changelog top to bottom, the headline features come first: a mesh gradient painter and layer outsets. Both are good additions. Neither is the reason this release matters.
 
@@ -115,3 +115,7 @@ So next time a framework you depend on ships a release, skip the headline. Scrol
 - The long-running ComposeUIViewController dealloc issue: https://github.com/JetBrains/compose-multiplatform/issues/3361
 - The same gesture conflict in React Native pager-view: https://github.com/callstack/react-native-pager-view/pull/500
 - Kotlin Multiplatform production case studies: https://kotlinlang.org/case-studies/
+
+## More notes
+- [[agentic-ai-android-development]]
+- [[android-crypto-app-ui-state]]

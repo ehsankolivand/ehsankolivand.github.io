@@ -1,7 +1,9 @@
 ---
 title: "Clean Code Didn't Make My Coding Agent Smarter. It Made It Cheaper."
-description: "A controlled 2026 SonarSource study found clean code doesn't raise a coding agent's success rate, but it cuts token cost and file re-reads. Here's the mechanism, and how I scoped context with per-module CLAUDE.md files in an Android project."
+searchTitle: "Context Engineering for AI Coding Agents"
+description: "How per-module CLAUDE.md files scope context in an Android project, with a look at the effect of clean code on AI agent token use."
 date: 2026-07-06
+updated: 2026-12-13
 category: Architecture
 tags:
   - coding agents
@@ -48,7 +50,7 @@ Messy code makes the agent read more to understand less. It chases a tangled cal
 
 The study cleaned the code and left the architecture alone. I did close to the reverse. I split my Android app into modules with hard boundaries, and I gave each module its own `CLAUDE.md`, plus one `CLAUDE.md` at the project root.
 
-![Module map of the app: thin androidApp, iosApp, and desktopApp shells consume a shared composition root; core modules (domain, platform, network, database, data, designsystem, testing) sit beside per-feature domain/data/ui triplets, and every feature carries its own CLAUDE.md context unit](assets/clean-code-agents-module-map.png)
+The [full module map](/blog/assets/media/clean-code-agents-module-map.png) shows where those files sit relative to the Android, iOS and desktop entry points.
 
 Before, the agent carried the whole project's context to make a change in one corner of it. It loaded a large, shared context file that described everything, most of which had nothing to do with the task in front of it. After, the path is narrow. The agent reads my prompt, works out from the root file which module owns the thing I'm asking about, and pulls in only that module's context.
 
@@ -80,6 +82,8 @@ What clean boundaries do, on the evidence and in my own use, is shrink how much 
 
 And keep the scope honest on both sides. The paper is one study: six repo pairs, one agent, one model. My architecture experience is one engineer's, without a hard number attached. Neither is the last word. Both point the same way.
 
+You can try the same scoping exercise on [eight files in a Kotlin Multiplatform project](/blog/agentic-ai-android-development/). The example separates files an agent needs to read from the two it can change.
+
 ## The part that actually changed my mind
 
 Maintainability used to be an argument you had with the next person who'd open your code. It still is. But now there's a second reader who opens it every day, never gets tired, and never learns your codebase well enough to stop re-reading it. That reader's confusion doesn't show up in a code review. It shows up as a line item you can measure.
@@ -92,3 +96,4 @@ The interesting thing about the SonarSource result isn't that clean code helps t
 
 - [[compose-multiplatform-1-12-ios-fixes]]
 - [[ankivoice-offline-audio-anki-decks]]
+- [[agentic-ai-android-development]]

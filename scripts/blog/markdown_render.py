@@ -496,7 +496,7 @@ def _render_list_run(run: list) -> str:
     return parse(run[0][0])
 
 
-def render(markdown_text: str, image_resolver) -> str:
+def render(markdown_text: str, image_resolver, *, sections=None) -> str:
     """Render a Markdown body to a string of concatenated design block partials."""
     global _CURRENT_FN
     lines = markdown_text.split("\n")
@@ -528,6 +528,11 @@ def render(markdown_text: str, image_resolver) -> str:
         if s == "":
             i += 1
             continue
+        # Only known, local teaching examples can embed an interactive component.
+        if s in ("<!--BALANCE-DEMO-->", "<!--TOKEN-CALCULATOR-->"):
+            out.append(_partial("balance-demo.html" if s == "<!--BALANCE-DEMO-->" else "token-calculator.html"))
+            i += 1
+            continue
         # fenced code: caption = info string
         mfence = re.match(r"^(```|~~~)(.*)$", s)
         if mfence:
@@ -548,7 +553,10 @@ def render(markdown_text: str, image_resolver) -> str:
             level = max(2, min(len(mh.group(1)), 4))
             inline = render_inline(mh.group(2).strip())
             heading_ordinal += 1
-            hid = _alloc_heading_id(_visible_text(inline), heading_ordinal, used_ids, base_counts)
+            label = _visible_text(inline)
+            hid = _alloc_heading_id(label, heading_ordinal, used_ids, base_counts)
+            if level == 2 and sections is not None:
+                sections.append((hid, label))
             out.append(_fill("block-h2.html", TAG=f"h{level}", ID=esc_attr(hid), CONTENT=inline))
             i += 1
             continue

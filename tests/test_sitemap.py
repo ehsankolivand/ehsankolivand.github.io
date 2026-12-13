@@ -14,6 +14,18 @@ NS = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9",
 
 
 class TestSitemap(unittest.TestCase):
+    def test_only_real_article_images_are_attached_to_their_pages(self):
+        base = "https://example.test/"
+        posts = [SimpleNamespace(url="/blog/" + kind + "/", updated=datetime.date(2026, 8, 8),
+                                 cover=SimpleNamespace(kind=kind, src="assets/a&b.png"))
+                 for kind in ("image", "code")]
+        root = ET.fromstring(sitemap.build_sitemap(posts, base, config.PORTFOLIO_LASTMOD))
+        images = {el.findtext("s:loc", "", NS): el.findtext("i:image/i:loc", "", NS)
+                  for el in root.findall("s:url", NS)}
+        self.assertEqual(images[base], base + "assets/portrait/portrait-source.webp")
+        self.assertEqual(images[base + "blog/image/"], base + "blog/assets/media/a&b.png")
+        self.assertEqual(images[base + "blog/code/"], "")
+
     def test_game_is_an_independent_canonical_document(self):
         base = "https://example.test/portfolio/"
         src = sitemap.build_sitemap([], base, config.PORTFOLIO_LASTMOD)

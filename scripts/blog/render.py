@@ -10,7 +10,7 @@ from urllib.parse import quote
 
 from . import config
 from . import seo
-from .content import tag_style, Post, Category
+from .content import tag_style, display_date, Post, Category
 from .markdown_render import render as render_markdown, esc, esc_attr, sub_tokens
 
 
@@ -154,16 +154,25 @@ def render_article_page(post: Post, categories: list[Category], base_url: str, i
     cats_by_name = {c.name: c for c in categories}
     cat = cats_by_name[post.category]
     style = tag_style(cat)
-    body_html = render_markdown(post.body, image_resolver)
+    sections = []
+    body_html = render_markdown(post.body, image_resolver, sections=sections)
+    contents = ""
+    if len(sections) >= 3:
+        links = "".join(f'<li><a href="#{esc_attr(hid)}">{esc(label)}</a></li>'
+                        for hid, label in sections)
+        contents = ('<details class="contents"><summary>In this article</summary>'
+                    '<nav aria-label="In this article"><ol>' + links + '</ol></nav></details>')
     main = _tpl("article.html")
     main = _fill(
         main,
         TAG_BG=style["bg"], TAG_BORDER=style["border"], TAG_COLOR=style["color"],
         TAG_LABEL=esc(cat.label), DATE=esc(post.display_date()), DATE_ISO=post.date.isoformat(),
         READ_TIME=esc(post.read_time),
+        UPDATED=(f'<span class="revised">Updated <time datetime="{post.updated.isoformat()}">'
+                 f'{esc(display_date(post.updated))}</time></span>' if post.updated > post.date else ""),
         TITLE=esc(post.title), DEK=esc(post.excerpt),
         COVER=render_cover(post, "article"),
-        BODY=body_html,
+        CONTENTS=contents, BODY=body_html,
         MORE_NOTES_SECTION=render_more_notes_section(post.related, cats_by_name),
     )
     head = seo.head_for_post(post, base_url, cat.label)

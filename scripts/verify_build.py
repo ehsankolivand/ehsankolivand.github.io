@@ -9,6 +9,7 @@ posts). Exit non-zero on any failure.
 """
 from __future__ import annotations
 import argparse
+import base64
 import datetime as dt
 import html
 import json
@@ -176,6 +177,13 @@ def main(argv=None) -> int:
             bp = next((o for o in objs if o.get("@type") == "BlogPosting"), None)
             ok(bp is not None, f"{p.slug}: no BlogPosting JSON-LD")
             if bp:
+                for key, day in (("datePublished", p.date), ("dateModified", p.updated)):
+                    try:
+                        stamp = dt.datetime.fromisoformat(bp.get(key, ""))
+                    except (TypeError, ValueError):
+                        stamp = None
+                    ok(stamp is not None and stamp.tzinfo is not None and stamp.date() == day,
+                       f"{p.slug}: incorrect or incomplete {key}")
                 ok(isinstance(bp.get("wordCount"), int) and bp["wordCount"] > 0,
                    f"{p.slug}: BlogPosting wordCount missing/zero")
                 ok(bp.get("url") == canon, f"{p.slug}: BlogPosting url != canonical")
@@ -229,6 +237,11 @@ def main(argv=None) -> int:
         body_html = mbody.group(1) if mbody else h
         heads = re.findall(r'<(h[234])\s+id="([^"]*)"[^>]*>(.*?)</\1>', body_html, re.S)
         hids = [hid for _t, hid, _txt in heads]
+        top_level = [hid for level, hid, _ in heads if level == "h2"]
+        if len(top_level) >= 3:
+            toc = re.search(r'<nav aria-label="In this article">(.*?)</nav>', h, re.S)
+            ok(bool(toc) and re.findall(r'href="#([^"]+)"', toc[1]) == top_level,
+               f"{p.slug}: contents must link to the visible sections in order")
         ok(all(hid.strip() for hid in hids), f"{p.slug}: a body heading has an empty id")
         ok(len(hids) == len(set(hids)),
            f"{p.slug}: duplicate heading anchor id(s): {sorted({x for x in hids if hids.count(x) > 1})}")
@@ -406,15 +419,13 @@ def main(argv=None) -> int:
 
         ok(strip_region(out_idx) == strip_region(repo_idx),
            "portfolio index.html changed OUTSIDE the managed notes section")
-        # Google expects ProfilePage dates to be DateTime values. Calendar
-        # dates remain appropriate for the sitemap and article dates.
+        # Structured article and profile metadata use explicit time zones.
+        # Visible dates and sitemap entries stay at calendar-day precision.
         profile = next((node for node in _all_jsonld(out_idx) or []
                         if node.get("@type") == "ProfilePage"), {})
         for field in ("dateCreated", "dateModified"):
-            if field not in profile:
-                continue
             try:
-                stamp = dt.datetime.fromisoformat(profile[field])
+                stamp = dt.datetime.fromisoformat(profile.get(field, ""))
             except (TypeError, ValueError):
                 stamp = None
             ok(stamp is not None and stamp.tzinfo is not None,
@@ -465,6 +476,8 @@ def main(argv=None) -> int:
     if robots.exists():
         ok(config.abs_url(args.base_url, "/sitemap.xml") in robots.read_text(encoding="utf-8"),
            "robots.txt does not reference the sitemap URL")
+        ok("Sitemap: " + config.abs_url(args.base_url, config.BLOG_FEED_PATH)
+           in robots.read_text(encoding="utf-8"), "robots.txt does not reference the article feed")
 
     # ---- feature 002: unique <title> across built blog pages (C2) ----
     titles = []
@@ -526,10 +539,22 @@ def main(argv=None) -> int:
                     # (b) outside-zone byte-identical vs the recoverable baseline
                     ok(cpre == bpre and csuf == bsuf,
                        "font: index.html changed OUTSIDE the PORTFOLIO-FONTS zone (not just font data)")
-                    # retained faces appear verbatim in baseline (only whole-subset removals)
+                    # Check actual output bytes, including external fonts reused from the
+                    # blog. Reconstitute each data URL before comparing the entire rule.
                     cur_faces = re.findall(r"@font-face\s*\{.*?\}", czone, re.S)
-                    ok(all(face in bzone for face in cur_faces),
-                       "font: a retained @font-face is not verbatim in the baseline (a kept face was edited)")
+                    def embed_font(match):
+                        file = out / "blog/assets/fonts" / match[1]
+                        if not file.is_file():
+                            return match[0]  # fails equality with the inline baseline
+                        payload = base64.b64encode(file.read_bytes()).decode("ascii")
+                        return "url(data:font/woff2;base64," + payload + ")"
+                    restored = [re.sub(r"url\(/blog/assets/fonts/([a-f0-9-]+\.woff2)\)",
+                                       embed_font, face) for face in cur_faces]
+                    ok(bool(restored) and all(face in bzone for face in restored),
+                       "font: a retained face or its binary differs from the original baseline")
+                    expected = [face for face in re.findall(r"@font-face\s*\{.*?\}", bzone, re.S)
+                                if "unicode-range: U+0000-00FF" in face or "unicode-range: U+0100-02BA" in face]
+                    ok(restored == expected, "font: missing, reordered or extra Latin faces")
                     cover_base = _unicode_ranges(bzone)
                     cover_cur = _unicode_ranges(czone)
                     ok(cover_cur <= cover_base,

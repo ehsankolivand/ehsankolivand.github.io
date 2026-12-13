@@ -1,8 +1,9 @@
 ---
 title: "I got added to a 10,000-message Telegram group. I read none of it."
+searchTitle: "Export Telegram Topics to Markdown and JSONL"
 date: 2026-06-28
 category: Tooling
-description: "A small Python script that exports any Telegram group or topic to an LLM-friendly Markdown file — so you can drop it into NotebookLM and get a summary, a timeline, and the key points in minutes instead of days."
+description: "Use a Python script to turn Telegram group topics into Markdown and JSONL files for local reading or a NotebookLM summary."
 slug: telegram-topic-export-markdown-jsonl
 tags:
   - telegram
@@ -57,3 +58,7 @@ If you're sitting on a busy group or topic you don't have the hours to read, poi
 You'll need Python 3.9 or newer, `pip install telethon`, and a Telegram API app from my.telegram.org. Edit the constants at the top, run it, and you'll have your group as a Markdown file that's ready to upload and ask questions of.
 
 If you end up using it, tell me what you asked your group once it was finally readable. That part's been the most fun.
+
+## More notes
+- [[ankivoice-offline-audio-anki-decks]]
+- [[semantic-index-coding-agent-token-cost]]

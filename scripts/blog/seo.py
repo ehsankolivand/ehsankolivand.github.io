@@ -109,7 +109,8 @@ def _breadcrumb(trail: list[tuple[str, str]]) -> dict:
 
 
 def head_for_post(post, base_url: str, category_label: str) -> str:
-    title = f"{post.title} — {config.SITE_BRAND}"
+    short_title = getattr(post, "search_title", "") or post.title
+    title = f"{short_title} | {config.AUTHOR_NAME}"
     desc = post.excerpt
     canonical = post.canonical
     image_abs, img_w, img_h, img_alt = _post_image(post, base_url)
@@ -136,8 +137,11 @@ def head_for_post(post, base_url: str, category_label: str) -> str:
     L.append(f'<meta property="og:image:alt" content="{_esc(img_alt)}">')
     L.append(f'<meta property="og:site_name" content="{_esc(config.SITE_NAME)}">')
     L.append(f'<meta property="og:locale" content="{config.OG_LOCALE}">')
-    L.append(f'<meta property="article:published_time" content="{post.date.isoformat()}">')
-    L.append(f'<meta property="article:modified_time" content="{post.updated.isoformat()}">')
+    # Same day-level UTC timestamp convention as the Atom feed.
+    published = post.date.isoformat() + "T00:00:00Z"
+    modified = post.updated.isoformat() + "T00:00:00Z"
+    L.append(f'<meta property="article:published_time" content="{published}">')
+    L.append(f'<meta property="article:modified_time" content="{modified}">')
     L.append(f'<meta property="article:section" content="{_esc(category_label)}">')
     for tag in post.tags:
         L.append(f'<meta property="article:tag" content="{_esc(tag)}">')
@@ -153,12 +157,13 @@ def head_for_post(post, base_url: str, category_label: str) -> str:
     blogposting = {
         "@context": "https://schema.org",
         "@type": "BlogPosting",
+        "@id": canonical + "#article",
         "headline": post.title,
         "description": post.excerpt,
         "url": canonical,
         "image": image_abs,
-        "datePublished": post.date.isoformat(),
-        "dateModified": post.updated.isoformat(),
+        "datePublished": published,
+        "dateModified": modified,
         "author": _author_node(base_url, full=True),
         "publisher": _author_node(base_url, full=False),
         "mainEntityOfPage": {"@type": "WebPage", "@id": canonical},
@@ -196,7 +201,7 @@ def head_for_post(post, base_url: str, category_label: str) -> str:
 
 
 def head_for_index(posts, base_url: str) -> str:
-    title = config.SITE_NAME
+    title = config.BLOG_TITLE
     desc = config.BLOG_TAGLINE
     canonical = config.abs_url(base_url, config.BLOG_PATH)
     home = config.abs_url(base_url, "/")
@@ -226,12 +231,11 @@ def head_for_index(posts, base_url: str) -> str:
     L += _favicons_and_manifest()
     _common(L)
     blog_posts = [{
-        "@type": "BlogPosting",
-        "headline": p.title,
+        "@type": "ListItem",
+        "position": position,
+        "name": p.title,
         "url": p.canonical,  # honor per-post canonical override (consistent with og:url)
-        "datePublished": p.date.isoformat(),
-        "author": {"@id": config.PERSON_ID},
-    } for p in posts]
+    } for position, p in enumerate(posts, start=1)]
     L.append(_jsonld({
         "@context": "https://schema.org",
         "@graph": [
@@ -244,7 +248,8 @@ def head_for_index(posts, base_url: str) -> str:
                 "inLanguage": config.LOCALE,
                 "author": _author_node(base_url, full=True),
                 "isPartOf": {"@type": "WebSite", "@id": config.WEBSITE_ID},
-                "blogPost": blog_posts,
+                "mainEntity": {"@type": "ItemList", "numberOfItems": len(blog_posts),
+                               "itemListElement": blog_posts},
             },
             {
                 "@type": "WebSite",

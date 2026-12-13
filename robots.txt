@@ -1,4 +1,4 @@
-# robots.txt — Ehsan Kolivand portfolio (single-page site: keep everything crawlable)
+# Ehsan Kolivand's portfolio, Field Notes and game
 
 # Standard search engines
 User-agent: Googlebot
@@ -45,3 +45,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://ehsankolivand.github.io/sitemap.xml
+Sitemap: https://ehsankolivand.github.io/blog/feed.xml

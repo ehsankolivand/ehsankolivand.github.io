@@ -1,0 +1,27 @@
+<section class="balance-demo" data-balance-demo hidden aria-label="Interactive balance example">
+  <div class="balance-options">
+    <label>Replay a sequence
+      <select>
+        <option>Late response</option>
+        <option>Switch accounts and return</option>
+        <option>Failed refresh</option>
+      </select>
+    </label>
+    <span class="balance-step"></span>
+  </div>
+  <div role="status" aria-atomic="true">
+    <div class="balance-screen">
+      <div>
+        <span class="balance-account"></span>
+        <strong class="balance-value"></strong>
+      </div>
+      <span class="balance-state"></span>
+    </div>
+    <p class="balance-event"></p>
+  </div>
+  <div class="balance-actions">
+    <button type="button" data-previous>← Back</button>
+    <button type="button" data-next>Next event →</button>
+  </div>
+</section>
+<script src="/blog/assets/balance-demo.js" defer></script>

@@ -23,6 +23,27 @@ def render(md):
     return M.render(md, _img)
 
 
+class TestArticleNavigation(unittest.TestCase):
+    def test_section_links_use_the_same_ids_as_the_rendered_headings(self):
+        sections = []
+        md = "## **Agents** & Kotlin\n\n### Detail\n\n## Agents & Kotlin"
+        out = M.render(md, _img, sections=sections)
+        ids = re.findall(r'<h2 id="([^"]+)"', out)
+        self.assertEqual([fragment for fragment, _ in sections], ids)
+        self.assertEqual([label for _, label in sections], ["Agents & Kotlin"] * 2)
+        self.assertEqual(len(set(ids)), 2)
+
+    def test_demo_marker_is_fixed_and_a_fenced_example_is_inert(self):
+        marker = "<!--BALANCE-DEMO-->"
+        self.assertIn('src="/blog/assets/balance-demo.js"', render(marker))
+        calculator = "<!--TOKEN-CALCULATOR-->"
+        self.assertIn('src="/blog/assets/token-calculator.js"', render(calculator))
+        self.assertNotIn("<script", render("~~~text\n" + calculator + "\n~~~"))
+        example = render("~~~text\n" + marker + "\n~~~")
+        self.assertNotIn("<script", example)
+        self.assertNotIn("<script", render('<!--BALANCE-DEMO--><script>1</script>'))
+
+
 class TestEscaping(unittest.TestCase):
     def test_paragraph_escapes_html(self):
         out = render("a < b & c > d")

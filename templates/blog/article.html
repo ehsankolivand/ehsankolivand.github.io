@@ -8,6 +8,7 @@
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
           <span style="padding:5px 13px; border-radius:999px; background:{{TAG_BG}}; border:1px solid {{TAG_BORDER}}; font-family:'JetBrains Mono',monospace; font-size:11.5px; color:{{TAG_COLOR}};">{{TAG_LABEL}}</span>
           <span style="font-family:'JetBrains Mono',monospace; font-size:12.5px; color:#828D86;"><time datetime="{{DATE_ISO}}">{{DATE}}</time> · {{READ_TIME}} read</span>
+          {{UPDATED}}
         </div>
         <h1 style="margin:22px 0 0; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:clamp(30px,5.4vw,54px); line-height:1.06; letter-spacing:-0.025em; text-wrap:balance;">{{TITLE}}</h1>
         <p style="margin:22px 0 0; font-size:clamp(16px,2.1vw,20px); line-height:1.6; color:#9FB0AA; text-wrap:pretty;">{{DEK}}</p>
@@ -28,6 +29,7 @@
         </div>
       </div>
 
+      {{CONTENTS}}
       {{COVER}}
 
       <!-- body blocks -->
@@ -38,7 +40,7 @@
       <!-- end / signature -->
       <div data-reveal="" style="opacity:0; transform:translateY(20px); transition:opacity .7s cubic-bezier(.2,0,0,1), transform .7s cubic-bezier(.2,0,0,1); margin:52px 0 0; padding:32px 26px 26px; border-top:1px solid var(--rule-strong); text-align:center;">
         <div style="font-family:var(--font-mono); font-size:12px; color:var(--sand-deep);">$ echo "thanks for reading"</div>
-        <div style="margin-top:10px; font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:clamp(18px,2.4vw,24px); color:#EDF2EF;">Got a sharper take? <span style="color:#34E6A0;">I'd love to hear it.</span></div>
+        <p class="author-links">I’m <a href="/" rel="author">Ehsan Kolivand</a>, a senior Android developer working in fintech and AI tooling. Explore <a href="/#sec-work">my Android projects</a> or <a href="/#sec-contact">get in touch</a>.</p>
         <a href="/blog/" data-ripple="" data-magnetic="" style="all:unset; box-sizing:border-box; cursor:pointer; position:relative; overflow:hidden; display:inline-flex; align-items:center; gap:9px; margin-top:20px; padding:13px 24px; border-radius:14px; background:linear-gradient(135deg,#34E6A0,#18A06A); color:#04130D; font-weight:700; font-size:14.5px; transition:transform .4s cubic-bezier(.2,0,0,1);">← Back to all notes</a>
       </div>
 

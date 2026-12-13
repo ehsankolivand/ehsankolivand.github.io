@@ -236,6 +236,7 @@ class Post:
     body: str                   # markdown body with related block stripped
     related_slugs: list[str] = field(default_factory=list)
     related: list["Post"] = field(default_factory=list)
+    search_title: str = ""       # optional shorter title for the browser tab and search
 
     @property
     def url(self) -> str:
@@ -394,6 +395,7 @@ def load_post(path: Path, categories: list[Category], base_url: str) -> Post:
         tags=tags, excerpt=excerpt, slug=slug, cover=cover, read_time=read_time,
         canonical=canonical, og_description=og_description, image=image, draft=draft,
         body=body, related_slugs=related_slugs,
+        search_title=str(meta.get("searchTitle") or "").strip(),
     )
 
 

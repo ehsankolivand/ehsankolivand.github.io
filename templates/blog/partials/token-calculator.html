@@ -1,0 +1,16 @@
+<form class="token-calc" data-token-calc hidden aria-label="Token savings calculator" autocomplete="off">
+  <fieldset>
+    <legend>Average tokens per task</legend>
+    <div class="token-inputs">
+      <label>Baseline<input name="baseline" inputmode="decimal" type="number" step="any" min="0.1" max="1000000000" required value="150837.7"></label>
+      <label>With your tool<input name="total" inputmode="decimal" type="number" step="any" min="0.1" max="1000000000" required value="157456.5"></label>
+      <label>Removable tokens<input name="payload" inputmode="decimal" type="number" step="any" min="0" max="1000000000" required value="38665"></label>
+    </div>
+    <label class="token-target">Target reduction <span></span>
+      <input type="range" min="0" max="100" step="1" value="30" name="goal">
+    </label>
+  </fieldset>
+  <div class="token-result" role="status" aria-atomic="true"></div>
+  <div class="token-footer"><small>Calculated in this browser</small><button type="button">Reset example</button></div>
+</form>
+<script src="/blog/assets/token-calculator.js" defer></script>

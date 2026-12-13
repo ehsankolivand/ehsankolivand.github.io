@@ -1,8 +1,9 @@
 ---
 title: "speakloop: offline interview practice for engineers who think in another language"
+searchTitle: "Offline Interview Practice with speakloop"
 date: 2026-06-28
 category: Tooling
-description: "Why I built a fully offline CLI to practice technical interviews out loud — the 4/3/2 loop, local-only AI on Apple Silicon, and a Markdown report that names the one thing to fix next."
+description: "Practice technical interviews aloud on Apple Silicon. A local command-line tool uses a timed speaking exercise and gives feedback in Markdown."
 slug: speakloop-offline-interview-practice
 tags:
   - interview-prep
@@ -75,3 +76,7 @@ Clone it, try a listen-only session first, and tell me what breaks:
 👉 **[github.com/ehsankolivand/speakloop](https://github.com/ehsankolivand/speakloop)**
 
 If it helps your prep, a star is appreciated. If you have a better prompt for the grammar feedback, open an issue — that's the part I'm still tuning.
+
+## More notes
+- [[ankivoice-offline-audio-anki-decks]]
+- [[android-banking-app-architecture]]

@@ -99,6 +99,35 @@ class TestPostEntityGraph(unittest.TestCase):
         self.assertGreaterEqual(len(blocks), 3)
         self.assertEqual(blocks[0].get("@type"), "BlogPosting")  # verifier reads the first script
 
+    def test_short_title_is_escaped_without_changing_the_article_headline(self):
+        post = _full_post()
+        post.search_title = "Kotlin & <Compose>"
+        head = seo.head_for_post(post, config.DEFAULT_BASE_URL, "Compose")
+        self.assertIn("<title>Kotlin &amp; &lt;Compose&gt; | Ehsan Kolivand</title>", head)
+        article = self._blocks(head)[0]
+        self.assertEqual(article["headline"], post.title)
+        self.assertEqual(article["@id"], post.canonical + "#article")
+
+    def test_article_times_are_consistent_with_atom_and_opengraph(self):
+        post = _full_post()
+        post.updated = datetime.date(2026, 12, 13)
+        head = seo.head_for_post(post, config.DEFAULT_BASE_URL, "Compose")
+        article = self._blocks(head)[0]
+        for date, key in [(post.date, "Published"), (post.updated, "Modified")]:
+            stamp = article["date" + key]
+            self.assertEqual(stamp, date.isoformat() + "T00:00:00Z")
+            self.assertIn(f'property="article:{key.lower()}_time" content="{stamp}"', head)
+
+    def test_blog_is_a_list_of_canonical_links_in_display_order(self):
+        posts = [_full_post(), _full_post()]
+        posts[1].canonical += "other/"
+        head = seo.head_for_index(posts, config.DEFAULT_BASE_URL)
+        blog = self._blocks(head)[0]["@graph"][0]
+        self.assertEqual(blog["mainEntity"]["numberOfItems"], len(posts))
+        items = blog["mainEntity"]["itemListElement"]
+        self.assertEqual([item["position"] for item in items], [1, 2])
+        self.assertEqual([item["url"] for item in items], [p.canonical for p in posts])
+
     def test_website_node_present_and_unified(self):
         head = seo.head_for_post(_full_post(), "https://ehsankolivand.github.io/", "Compose")
         blocks = self._blocks(head)

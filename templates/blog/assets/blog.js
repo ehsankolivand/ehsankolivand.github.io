@@ -79,6 +79,39 @@
       window.addEventListener("scroll", function () { if (!rafR) rafR = requestAnimationFrame(function () { rafR = 0; revealCheck(); }); }, { passive: true });
       window.addEventListener("resize", revealCheck);
       revealCheck(); requestAnimationFrame(revealCheck); setTimeout(revealCheck, 160);
+      root.classList.add("reveal-ready");
+    }
+
+    // Code stays selectable even if the Clipboard API is unavailable.
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      root.querySelectorAll(".cf__bar").forEach(function (bar) {
+        var pre = bar.parentElement.querySelector("pre");
+        var label = bar.querySelector(".cf__name").textContent;
+        var lang = bar.querySelector(".cf__lang");
+        if (lang && lang.textContent === label) lang.hidden = true;
+        var copy = document.createElement("button");
+        copy.type = "button";
+        copy.className = "cf__copy";
+        copy.textContent = "Copy";
+        copy.setAttribute("aria-label", "Copy code from " + label);
+        var timer;
+        copy.addEventListener("click", async function () {
+          window.clearTimeout(timer);
+          try {
+            await navigator.clipboard.writeText(pre.textContent);
+            copy.textContent = "Copied";
+          } catch (_) {
+            var selection = window.getSelection();
+            var range = document.createRange();
+            range.selectNodeContents(pre);
+            selection.removeAllRanges();
+            selection.addRange(range);
+            copy.textContent = "Selected";
+          }
+          timer = setTimeout(function () { copy.textContent = "Copy"; }, 1800);
+        });
+        bar.appendChild(copy);
+      });
     }
 
     /* ---------- magnetic pull + card hover ---------- */
@@ -108,7 +141,13 @@
       navLinks.forEach(function (b) { var on = b.getAttribute("data-cat") === f; b.style.color = on ? "#34E6A0" : "#9FB0AA"; b.style.background = on ? "rgba(52,230,160,0.08)" : "transparent"; if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
     }
     function applyFilter(f) {
+      if (!navLinks.some(function (el) { return el.getAttribute("data-cat") === f; })) f = "All";
       currentFilter = f;
+      var label = root.querySelector("[data-list-heading]");
+      if (label) label.textContent = f === "All" ? "// more notes" : "// " + f + " notes";
+      var featured = root.querySelector("[data-featured]");
+      var lead = featured && featured.querySelector("[data-card]");
+      if (lead) featured.hidden = f !== "All" && lead.getAttribute("data-cat") !== f;
       cards.forEach(function (card) {
         var show = (f === "All" || card.getAttribute("data-cat") === f);
         card.style.display = show ? card.__display : "none";
@@ -120,6 +159,7 @@
       b.addEventListener("pointerleave", function () { syncCats(currentFilter); });
       if (isIndex) {
         b.addEventListener("click", function (e) {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
           e.preventDefault();
           var f = b.getAttribute("data-cat");
           applyFilter(f);
@@ -128,8 +168,12 @@
       }
     });
     if (isIndex) {
-      var hm = /[#&]cat=([^&]+)/.exec(location.hash || "");
-      applyFilter(hm ? decodeURIComponent(hm[1]) : "All");
+      var filterFromHash = function () {
+        var category = new URLSearchParams(location.hash.slice(1)).get("cat");
+        applyFilter(category || "All");
+      };
+      filterFromHash();
+      window.addEventListener("hashchange", filterFromHash);
     }
 
     /* ---------- "Home" link (back to portfolio) hover ---------- */
@@ -151,6 +195,8 @@
       var bar = mkEl("div", "position:fixed; top:0; left:0; right:0; height:3px; z-index:121; background:rgba(255,255,255,0.06); pointer-events:none;");
       var fill = mkEl("div", "height:100%; width:0%; background:linear-gradient(90deg,#18A06A,#34E6A0,#7DF0C2); box-shadow:0 0 10px rgba(52,230,160,0.7);"); bar.appendChild(fill);
       var pill = mkEl("div", "position:fixed; top:10px; left:50%; transform:translateX(-50%) translateY(-160%); z-index:121; display:flex; align-items:center; gap:7px; padding:6px 13px; border-radius:999px; background:rgba(8,12,11,0.92); border:1px solid rgba(52,230,160,0.22); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); font-family:'JetBrains Mono',monospace; font-size:11.5px; color:#9FB0AA; opacity:0; transition:opacity .3s, transform .45s cubic-bezier(.2,0,0,1), color .3s, border-color .3s; pointer-events:none; white-space:nowrap;", "<span data-rb-ic>▾</span><span data-rb-txt>0%</span>");
+      pill.setAttribute("data-progress-label", "");
+      pill.setAttribute("aria-hidden", "true");
       root.appendChild(bar); root.appendChild(pill);
       var ic = pill.querySelector("[data-rb-ic]"), txt = pill.querySelector("[data-rb-txt]");
       var raf = 0, done = false;
