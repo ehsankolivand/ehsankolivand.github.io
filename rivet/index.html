@@ -103,15 +103,30 @@
         }
       </style></noscript
     >
-    <script type="module" crossorigin src="./assets/index-DWz52Jtz.js"></script>
+    <script type="module" crossorigin src="./assets/index-DguCJ59X.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-DFUkpHc-.css">
     <script type="module" crossorigin src="./assets/three-Dooku99k.js"></script>
   </head>
   <body>
     <script>
       document.body.classList.add('flying-page')
+      // Deferred modules normally claim the game before DOMContentLoaded.
+      // Keep this recovery path independent of both JS downloads.
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelector('.book-reload').addEventListener('click', function (event) {
+          event.preventDefault()
+          location.reload()
+        })
+        var waiting = document.querySelector('#game[data-waiting]')
+        if (!waiting) return
+        waiting.hidden = true
+        document.body.classList.remove('flying-page')
+        document.getElementById('boot-issue').hidden = false
+        var courses = document.querySelectorAll('.courses a')
+        for (var i = 0; i < courses.length; i++) courses[i].removeAttribute('href')
+      })
     </script>
-    <main id="game" aria-label="RIVET 07 flight game">
+    <main id="game" aria-label="RIVET 07 flight game" data-waiting>
       <p id="controls" class="sr-only">
         Tap to launch or pull back and release. Use the arrow keys to aim and fly. Press Space to launch and
         Escape to pause. Shop for parts after your flight. In Sky Rush, steer with a drag or the arrow keys.
@@ -166,7 +181,10 @@
             Turn on JavaScript and reload to play. You can still read the flight guide below.
           </div></noscript
         >
-        <div id="boot-issue" class="book-alert" role="status" data-nosnippet hidden></div>
+        <div id="boot-issue" class="book-alert" role="status" data-nosnippet hidden>
+          The game didn’t finish loading. Check your connection and try again. You can still read the flight
+          guide below.
+        </div>
         <div class="book-lead">
           <div>
             <p class="folio">Pilot’s guide &nbsp; / &nbsp; Free 3D flying game</p>
