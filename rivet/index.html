@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#112844" />
     <meta
       name="description"
-      content="RIVET 07 · Pull back a patched-up prop plane. Fly a sunlit coast. Build the next airplane with the gold nuts you bring home."
+      content="RIVET 07 · Build and fly a plane along a sunlit coast, or race a friend’s ghost through glowing rings in Sky Rush. Play free in your browser."
     />
     <link rel="canonical" href="https://ehsankolivand.github.io/rivet/" />
     <meta property="og:url" content="https://ehsankolivand.github.io/rivet/" />
@@ -17,7 +17,7 @@
     <meta property="og:title" content="RIVET 07 · Fly the coast" />
     <meta
       property="og:description"
-      content="Pull back, let go, and see how far your own plane can fly. Play in your browser."
+      content="Build a plane, skim the ocean and race through the northern lights. Share a Sky Rush run and challenge a friend to beat your time."
     />
     <meta property="og:image" content="https://ehsankolivand.github.io/rivet/postcard.jpg" />
     <meta property="og:image:width" content="1400" />
@@ -27,8 +27,6 @@
       content="A twin-engine plane grazes a cliff on its way through Bell Arch."
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preload" crossorigin="anonymous" as="image" type="image/webp" href="./assets/sky-DrRojiee.webp" />
-    <link rel="preload" crossorigin="anonymous" as="image" type="image/webp" href="./assets/islands-DbUpeqLL.webp" />
     <meta name="author" content="Ehsan Kolivand" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta property="og:locale" content="en_US" />
@@ -40,7 +38,7 @@
         "@id": "https://ehsankolivand.github.io/rivet/#game",
         "url": "https://ehsankolivand.github.io/rivet/",
         "name": "RIVET 07",
-        "description": "Launch a plane, explore a sunlit coast and build your next aircraft with gold nuts.",
+        "description": "Launch a plane, build your next aircraft with gold nuts and race other pilots’ ghosts along the coast in Sky Rush.",
         "image": "https://ehsankolivand.github.io/rivet/postcard.jpg",
         "author": {
           "@type": "Person",
@@ -59,22 +57,34 @@
     </script>
     <title>RIVET 07 · A little plane with a very long way to go</title>
     <link rel="icon" type="image/svg+xml" href="./assets/rivet-ye1oKvSM.svg" />
-    <script type="module" crossorigin src="./assets/index-BiqFfUAj.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/three-Bgr6yW9k.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-iqk1_0BZ.css">
+    <script type="module" crossorigin src="./assets/index-CwGjPLma.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-D72tMSkR.css">
+    <script type="module" crossorigin src="./assets/three-Dooku99k.js"></script>
   </head>
   <body>
     <main id="game">
       <h1 class="sr-only">RIVET 07</h1>
       <p id="controls" class="sr-only">
         Tap to launch or pull back and release. Use the arrow keys to aim and fly. Press Space to launch and
-        Escape to pause. Shop for parts after your flight.
+        Escape to pause. Shop for parts after your flight. In Sky Rush, steer with a drag or the arrow keys.
+        Tap or press Space for turbo and fly through rings to recharge it.
       </p>
       <canvas id="world" aria-label="Rivet 07 flight and aircraft view" aria-describedby="controls"></canvas>
       <div id="hud"></div>
       <div id="layer"></div>
       <div id="messages" role="status" aria-live="polite"></div>
-      <div id="boot" role="status"><b>07</b><span>RIVET</span></div>
+      <div id="boot" role="status">
+        <img hidden id="art-sky" src="./assets/sky-DrRojiee.webp" fetchpriority="high" decoding="async" alt="" />
+        <img
+          hidden
+          id="art-islands"
+          src="./assets/islands-DbUpeqLL.webp"
+          fetchpriority="high"
+          decoding="async"
+          alt=""
+        />
+        <b>07</b><span>RIVET</span>
+      </div>
     </main>
     <noscript>Turn on JavaScript to fly RIVET 07.</noscript>
   </body>
